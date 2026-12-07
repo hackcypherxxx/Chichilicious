@@ -65,7 +65,7 @@ jobs:
       - name: Lighthouse CI Budget Check
         run: npx @lhci/cli@0.14.0 autorun
         continue-on-error: true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: playwright-report
