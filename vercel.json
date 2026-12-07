@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "regions": ["iad1"],
+  "functions": {
+    "src/app/api/admin/puppies/ai-analyze/route.ts": {
+      "maxDuration": 30
+    },
+    "src/app/api/admin/parents/ai-analyze/route.ts": {
+      "maxDuration": 30
+    },
+    "src/app/api/admin/litters/ai-analyze/route.ts": {
+      "maxDuration": 30
+    }
+  }
+}
