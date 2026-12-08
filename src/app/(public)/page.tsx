@@ -18,13 +18,13 @@ import {
 import { Button } from "@/components/ui/Button";
 import { EditorialPhoto } from "@/components/ui/EditorialPhoto";
 import { HeroPortraitShowcase } from "@/components/public/HeroPortraitShowcase";
-import { PuppyCard } from "@/components/public/PuppyCard";
+import { HomePuppyCarousel } from "@/components/public/HomePuppyCarousel";
 import { WaitlistForm } from "@/components/public/WaitlistForm";
 import { InquiryForm } from "@/components/public/InquiryForm";
 import { getSiteSettings, getApprovedTestimonials } from "@/features/site/service";
 import { getPublicPuppies } from "@/features/puppies/service";
 import { getPublicParents, getPublicUpcomingLitters } from "@/features/parents/service";
-import { formatDisplayDate } from "@/lib/utils";
+import { formatDisplayDate, getProvidedValue } from "@/lib/utils";
 import { buildHomeJsonLdGraph, buildPageMetadata } from "@/lib/seo";
 
 export const revalidate = 60;
@@ -152,6 +152,8 @@ export default async function HomePage() {
 
   const availablePuppies = puppies.filter((p) => p.status === "available");
   const reservedCount = puppies.filter((p) => p.status === "reserved").length;
+  const providedLocation = getProvidedValue(settings.locationDisplay);
+  const providedPhone = getProvidedValue(settings.phone);
 
   const homeJsonLd = buildHomeJsonLdGraph(settings);
 
@@ -298,7 +300,7 @@ export default async function HomePage() {
                 customCredit={settings.heroMedia?.credit || settings.heroPhotoCredit}
                 customFocalX={settings.heroMedia?.focalX}
                 customFocalY={settings.heroMedia?.focalY}
-                locationBadge={settings.locationDisplay}
+                locationBadge={providedLocation ?? undefined}
                 availableCount={availablePuppies.length}
               />
             </div>
@@ -332,68 +334,58 @@ export default async function HomePage() {
       </section>
 
       {/* =================================================================== */}
-      {/* 2. LIVE AVAILABILITY LEDGER (Immediately After Hero)                */}
+      {/* 2. LIVE AVAILABILITY LEDGER + EDITORIAL LOOKBOOK CAROUSEL           */}
       {/* =================================================================== */}
       <EditorialReveal id="available-puppies" className="bg-cream py-20 sm:py-28">
         <div className="mx-auto max-w-[90rem] px-5 sm:px-8 lg:px-12">
-          {/* Live Nursery Status Ledger Bar */}
-          <div className="flex flex-col gap-5 rounded-2xl border border-ink/10 bg-white px-6 py-4.5 shadow-[0_12px_32px_-24px_rgba(17,17,17,0.22)] lg:flex-row lg:items-center lg:justify-between">
+          {/* Architectural Hairline Nursery Ledger Strip (unboxed, directly on cream) */}
+          <div className="flex flex-col gap-4 border-y border-ink/15 py-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-              <span className="inline-flex items-center gap-2.5 text-xs font-semibold tracking-wide text-ink">
-                <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-success" />
-                Live nursery availability
+              <span className="inline-flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-ink">
+                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-success" />
+                Live Nursery Availability
               </span>
-              <span className="text-sm text-ink/72">
-                Updated{" "}
+              <span className="text-xs tracking-[0.04em] text-ink/65">
+                Synced{" "}
                 <strong className="font-semibold text-ink">{formatDisplayDate(lastUpdated)}</strong>
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-7 gap-y-2 text-xs font-medium text-ink/75 tabular-ledger">
+            <div className="flex flex-wrap items-center gap-x-7 gap-y-2 text-[11px] font-medium uppercase tracking-[0.14em] text-ink/70 tabular-ledger">
               <span>
-                <strong className="font-sans text-lg font-bold text-ink">
+                <strong className="mr-1 font-serif text-xl font-normal text-ink">
                   {availablePuppies.length}
-                </strong>{" "}
+                </strong>
                 Available
               </span>
               <span>
-                <strong className="font-sans text-lg font-bold text-ink">{reservedCount}</strong>{" "}
+                <strong className="mr-1 font-serif text-xl font-normal text-ink">
+                  {reservedCount}
+                </strong>
                 Reserved
               </span>
               <span>
-                <strong className="font-sans text-lg font-bold text-ink">
+                <strong className="mr-1 font-serif text-xl font-normal text-ink">
                   {upcomingLitters.length}
-                </strong>{" "}
+                </strong>
                 Upcoming {upcomingLitters.length === 1 ? "Litter" : "Litters"}
               </span>
               <Link
                 href="/puppies"
-                className="inline-flex items-center gap-1.5 rounded-full bg-cream px-3.5 py-1.5 font-semibold text-burnt-orange-text transition-colors hover:bg-burnt-orange hover:text-ink"
+                className="editorial-link inline-flex items-center gap-1.5 font-semibold text-burnt-orange-text transition-colors hover:text-ink"
               >
-                Full catalogue
+                Full Catalogue
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
           </div>
 
           {availablePuppies.length > 0 ? (
-            <div className="mt-14">
-              <div className="mb-10 grid gap-4 lg:grid-cols-12 lg:items-end">
-                <h2 className="font-sans text-3xl font-bold tracking-[-0.03em] text-ink sm:text-5xl lg:col-span-6">
-                  Currently{" "}
-                  <span className="font-serif font-normal italic">available companions</span>
-                </h2>
-                <p className="text-base text-ink/75 lg:col-span-6 lg:text-right">
-                  Individual portraits, computed ages, and transparent status labels synced live
-                  from our nursery.
-                </p>
-              </div>
-              <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-3">
-                {availablePuppies.map((puppy, idx) => (
-                  <PuppyCard key={puppy.id} puppy={puppy} index={idx} />
-                ))}
-              </div>
-            </div>
+            <HomePuppyCarousel
+              puppies={availablePuppies}
+              reservedCount={reservedCount}
+              upcomingCount={upcomingLitters.length}
+            />
           ) : (
             /* Honest Empty State — Editorial Two-Column Ledger + Nursery Atmosphere */
             <div className="mt-14 grid gap-14 lg:grid-cols-12">
@@ -947,10 +939,12 @@ export default async function HomePage() {
               </EditorialImageReveal>
 
               <dl className="divide-y divide-ink/18 border-y border-ink/18 text-sm">
-                <div className="flex justify-between gap-4 py-4">
-                  <dt className="kicker text-ink/72">Location</dt>
-                  <dd className="text-right font-medium text-ink">{settings.locationDisplay}</dd>
-                </div>
+                {providedLocation ? (
+                  <div className="flex justify-between gap-4 py-4">
+                    <dt className="kicker text-ink/72">Location</dt>
+                    <dd className="text-right font-medium text-ink">{providedLocation}</dd>
+                  </div>
+                ) : null}
                 <div className="flex justify-between gap-4 py-4">
                   <dt className="kicker text-ink/72">Response Time</dt>
                   <dd className="text-right font-medium text-ink">{settings.responseTime}</dd>
@@ -959,10 +953,12 @@ export default async function HomePage() {
                   <dt className="kicker text-ink/72">Direct Email</dt>
                   <dd className="text-right font-medium text-ink">{settings.email}</dd>
                 </div>
-                <div className="flex justify-between gap-4 py-4">
-                  <dt className="kicker text-ink/72">Telephone</dt>
-                  <dd className="text-right font-medium text-ink">{settings.phone}</dd>
-                </div>
+                {providedPhone ? (
+                  <div className="flex justify-between gap-4 py-4">
+                    <dt className="kicker text-ink/72">Telephone</dt>
+                    <dd className="text-right font-medium text-ink">{providedPhone}</dd>
+                  </div>
+                ) : null}
                 {settings.stateLicenseNumber ? (
                   <div className="flex justify-between gap-4 py-4">
                     <dt className="kicker text-ink/72">Breeder License</dt>

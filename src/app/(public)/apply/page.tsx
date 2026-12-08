@@ -5,6 +5,7 @@ import { EditorialImageReveal, LineMaskHeading } from "@/components/motion/Edito
 import { ApplyTabs } from "@/components/public/ApplyTabs";
 import { EditorialPhoto } from "@/components/ui/EditorialPhoto";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
+import { getProvidedValue } from "@/lib/utils";
 
 export const revalidate = 60;
 
@@ -20,6 +21,9 @@ export default async function ApplyPage() {
     getPublicPuppies({ statuses: ["available", "upcoming", "reserved"] }),
     getSiteSettings(),
   ]);
+
+  const providedLocation = getProvidedValue(settings.locationDisplay);
+  const providedPhone = getProvidedValue(settings.phone);
 
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: "Home", path: "/" },
@@ -68,18 +72,22 @@ export default async function ApplyPage() {
           <div>
             <p className="kicker text-ink/72">Direct Breeder Correspondence</p>
             <dl className="mt-4 divide-y divide-ink/18 border-y border-ink/18 text-sm">
-              <div className="flex justify-between gap-4 py-4">
-                <dt className="kicker text-ink/72">Location</dt>
-                <dd className="text-right font-medium text-ink">{settings.locationDisplay}</dd>
-              </div>
+              {providedLocation ? (
+                <div className="flex justify-between gap-4 py-4">
+                  <dt className="kicker text-ink/72">Location</dt>
+                  <dd className="text-right font-medium text-ink">{providedLocation}</dd>
+                </div>
+              ) : null}
               <div className="flex justify-between gap-4 py-4">
                 <dt className="kicker text-ink/72">Email</dt>
                 <dd className="text-right font-medium text-ink">{settings.email}</dd>
               </div>
-              <div className="flex justify-between gap-4 py-4">
-                <dt className="kicker text-ink/72">Telephone</dt>
-                <dd className="text-right font-medium text-ink">{settings.phone}</dd>
-              </div>
+              {providedPhone ? (
+                <div className="flex justify-between gap-4 py-4">
+                  <dt className="kicker text-ink/72">Telephone</dt>
+                  <dd className="text-right font-medium text-ink">{providedPhone}</dd>
+                </div>
+              ) : null}
               <div className="flex justify-between gap-4 py-4">
                 <dt className="kicker text-ink/72">Reply</dt>
                 <dd className="text-right font-medium text-ink">{settings.responseTime}</dd>

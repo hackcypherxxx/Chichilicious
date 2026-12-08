@@ -3,9 +3,13 @@ import { ArrowRight } from "lucide-react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { Button } from "@/components/ui/Button";
 import type { PublicSiteSettings } from "@/features/site/service";
+import { getProvidedValue } from "@/lib/utils";
 
 export function SiteFooter({ settings }: { settings: PublicSiteSettings }) {
   const year = new Date().getFullYear();
+  const providedLocation = getProvidedValue(settings.locationDisplay);
+  const providedPhone = getProvidedValue(settings.phone);
+  const providedMailingAddress = getProvidedValue(settings.physicalMailingAddress);
 
   return (
     <footer className="bg-ink text-cream">
@@ -34,10 +38,12 @@ export function SiteFooter({ settings }: { settings: PublicSiteSettings }) {
           <div className="space-y-3 lg:col-span-4">
             <p className="kicker text-cream/75">Correspondence</p>
             <dl className="mt-4 space-y-2.5 text-sm text-cream/90">
-              <div>
-                <dt className="sr-only">Location</dt>
-                <dd>{settings.locationDisplay}</dd>
-              </div>
+              {providedLocation ? (
+                <div>
+                  <dt className="sr-only">Location</dt>
+                  <dd>{providedLocation}</dd>
+                </div>
+              ) : null}
               <div>
                 <dt className="sr-only">Email</dt>
                 <dd>
@@ -49,10 +55,12 @@ export function SiteFooter({ settings }: { settings: PublicSiteSettings }) {
                   </a>
                 </dd>
               </div>
-              <div>
-                <dt className="sr-only">Phone</dt>
-                <dd>{settings.phone}</dd>
-              </div>
+              {providedPhone ? (
+                <div>
+                  <dt className="sr-only">Phone</dt>
+                  <dd>{providedPhone}</dd>
+                </div>
+              ) : null}
               <div className="pt-1 text-xs text-cream/75">
                 <dt className="sr-only">Response Time</dt>
                 <dd>Typical personal reply: {settings.responseTime}</dd>
@@ -215,7 +223,7 @@ export function SiteFooter({ settings }: { settings: PublicSiteSettings }) {
             <p>
               &copy; {year} {settings.businessName}. All rights reserved.
             </p>
-            <p>{settings.physicalMailingAddress}</p>
+            {providedMailingAddress ? <p>{providedMailingAddress}</p> : null}
           </div>
         </div>
       </div>

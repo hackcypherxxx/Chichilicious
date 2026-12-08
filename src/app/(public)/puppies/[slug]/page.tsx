@@ -39,7 +39,12 @@ import { SavePuppyButton } from "@/components/public/SavePuppyButton";
 import { Button } from "@/components/ui/Button";
 import { EditorialPhoto } from "@/components/ui/EditorialPhoto";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { computeAgeFromDob, formatCurrencyCents, formatDisplayDate } from "@/lib/utils";
+import {
+  computeAgeFromDob,
+  formatCurrencyCents,
+  formatDisplayDate,
+  getProvidedValue,
+} from "@/lib/utils";
 import { buildCloudinaryImageUrl } from "@/lib/cloudinary/url";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { getSiteUrl } from "@/lib/site-url";
@@ -136,11 +141,9 @@ export default async function PuppyProfilePage({ params }: { params: Promise<{ s
   const scaleMaxPct = Math.max(scaleMinPct + 8, Math.min(96, ((maxProjection - 1.5) / 6) * 100));
 
   const effectiveDepositCents = puppy.depositCents ?? settings.defaultDepositCents;
-  const hasRealPhone = Boolean(settings.phone && !settings.phone.includes("["));
-  const hasRealEmail = Boolean(settings.email && !settings.email.includes("["));
-  const hasRealLocation = Boolean(
-    settings.locationDisplay && !settings.locationDisplay.includes("[")
-  );
+  const hasRealPhone = Boolean(getProvidedValue(settings.phone));
+  const hasRealEmail = Boolean(getProvidedValue(settings.email));
+  const hasRealLocation = Boolean(getProvidedValue(settings.locationDisplay));
 
   const companionFaqs = [
     {
@@ -1049,9 +1052,9 @@ export default async function PuppyProfilePage({ params }: { params: Promise<{ s
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
-            <div className="mt-10 grid gap-10 md:grid-cols-2 lg:grid-cols-3">
-              {relatedPuppies.map((rel, idx) => (
-                <PuppyCard key={rel.id} puppy={rel} index={idx} />
+            <div className="mt-10 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-10">
+              {relatedPuppies.map((rel) => (
+                <PuppyCard key={rel.id} puppy={rel} />
               ))}
             </div>
           </EditorialReveal>

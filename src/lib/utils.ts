@@ -112,3 +112,14 @@ export function escapeHtml(input: string): string {
 export function sanitizeHeaderValue(input: string): string {
   return input.replace(/[\r\n\t]+/g, " ").trim();
 }
+
+/**
+ * Returns the trimmed string when a real contact or location value has been
+ * provided, or null when blank or still an unconfigured bracketed placeholder.
+ */
+export function getProvidedValue(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.includes("[") || trimmed.includes("]")) return null;
+  return trimmed;
+}

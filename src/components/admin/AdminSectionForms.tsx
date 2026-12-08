@@ -502,14 +502,17 @@ export function SiteSettingsForm({ settings }: { settings: PublicSiteSettings })
         {[
           { key: "businessName", label: "Business Name" },
           { key: "tagline", label: "Editorial Tagline" },
-          { key: "locationDisplay", label: "Public Location (City, State)" },
-          { key: "phone", label: "Public Phone" },
+          { key: "locationDisplay", label: "Public Location (City, State — hidden if blank)" },
+          { key: "phone", label: "Public Phone (hidden if blank)" },
           { key: "email", label: "Public Contact Email" },
           { key: "responseTime", label: "Typical Response Time" },
           { key: "stateLicenseNumber", label: "State Breeder License # (shown only if filled)" },
           { key: "akcKennelName", label: "AKC Kennel Name (shown only if filled)" },
           { key: "heroPhotoCredit", label: "Hero Photograph Credit" },
-          { key: "physicalMailingAddress", label: "Physical Mailing Address (CAN-SPAM Footer)" },
+          {
+            key: "physicalMailingAddress",
+            label: "Physical Mailing Address (hidden if blank)",
+          },
         ].map((f) => (
           <div key={f.key}>
             <label htmlFor={`set-${f.key}`} className="block text-sm font-medium text-ink">

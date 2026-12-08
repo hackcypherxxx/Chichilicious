@@ -238,43 +238,53 @@
   color: rgba(17, 17, 17, 0.48);
 }
 
-/* Pointer-only editorial plate elevation & photographic settle (strictly GPU-composited) */
+/* Pointer-only editorial plate photographic settle & architectural hairline reveal (strictly GPU-composited) */
 @media (hover: hover) and (pointer: fine) {
   .puppy-card-hover {
-    transition:
-      transform 380ms var(--ease-apple),
-      box-shadow 380ms var(--ease-apple),
-      border-color 280ms var(--ease-apple);
+    transition: transform 420ms var(--ease-apple);
     backface-visibility: hidden;
     transform: translate3d(0, 0, 0);
   }
   .puppy-card-hover:hover {
-    transform: translate3d(0, -5px, 0);
-    border-color: rgba(17, 17, 17, 0.28);
-    box-shadow:
-      0 22px 44px -24px rgba(17, 17, 17, 0.22),
-      0 6px 16px -10px rgba(17, 17, 17, 0.1);
+    transform: translate3d(0, -3px, 0);
   }
   .puppy-card-hover .puppy-card-photo {
-    transition: transform 760ms var(--ease-silk);
+    transition: transform 820ms var(--ease-silk);
     backface-visibility: hidden;
     transform: translate3d(0, 0, 0) scale(1);
   }
   .puppy-card-hover:hover .puppy-card-photo {
-    transform: translate3d(0, 0, 0) scale(1.04);
+    transform: translate3d(0, 0, 0) scale(1.035);
+  }
+  .puppy-card-hover .puppy-card-rule {
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 520ms var(--ease-silk);
+  }
+  .puppy-card-hover:hover .puppy-card-rule,
+  .puppy-card-hover:focus-within .puppy-card-rule {
+    transform: scaleX(1);
   }
   .puppy-card-hover .puppy-card-reveal {
     opacity: 0;
-    transform: translate3d(0, 8px, 0);
+    transform: translate3d(0, 6px, 0);
     transition:
       opacity 280ms var(--ease-apple),
-      transform 320ms var(--ease-apple);
+      transform 340ms var(--ease-apple);
   }
   .puppy-card-hover:hover .puppy-card-reveal,
   .puppy-card-hover:focus-within .puppy-card-reveal {
     opacity: 1;
     transform: translate3d(0, 0, 0);
   }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 .safe-bottom {
@@ -286,6 +296,7 @@
   .puppy-card-hover:hover,
   .puppy-card-hover .puppy-card-photo,
   .puppy-card-hover:hover .puppy-card-photo,
+  .puppy-card-hover .puppy-card-rule,
   .puppy-card-hover .puppy-card-reveal,
   .editorial-link::after {
     transform: none !important;

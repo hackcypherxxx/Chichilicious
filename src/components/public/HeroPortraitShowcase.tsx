@@ -75,10 +75,10 @@ export function HeroPortraitShowcase({
   }, [customPublicId, prefersReduced, paused]);
 
   const activeSlide = DEFAULT_HERO_SLIDES[activeIdx] ?? DEFAULT_HERO_SLIDES[0];
-  const badgeText =
-    locationBadge && !locationBadge.includes("[")
-      ? `Home-raised in ${locationBadge}`
-      : "Home-raised · Small litters";
+  const cleanLocation =
+    locationBadge && !locationBadge.includes("[") && !locationBadge.includes("]")
+      ? locationBadge.trim()
+      : null;
 
   return (
     <div
@@ -137,11 +137,13 @@ export function HeroPortraitShowcase({
           className="pointer-events-none absolute inset-0 bg-gradient-to-b from-ink/18 via-transparent to-ink/20"
         />
 
-        {/* Top-Left Frosted Dark Location Pill */}
-        <div className="glass-ink absolute top-4 left-4 z-10 inline-flex items-center gap-1.5 rounded-full border border-cream/15 px-3.5 py-1.5 text-[11px] font-medium text-cream shadow-sm">
-          <MapPin className="h-3 w-3 text-burnt-orange" aria-hidden="true" />
-          <span>{badgeText}</span>
-        </div>
+        {/* Top-Left Frosted Dark Location Pill — rendered only when location is provided */}
+        {cleanLocation ? (
+          <div className="glass-ink absolute top-4 left-4 z-10 inline-flex items-center gap-1.5 rounded-full border border-cream/15 px-3.5 py-1.5 text-[11px] font-medium text-cream shadow-sm">
+            <MapPin className="h-3 w-3 text-burnt-orange" aria-hidden="true" />
+            <span>Home-raised in {cleanLocation}</span>
+          </div>
+        ) : null}
 
         {/* Top-Right Crisp White Milestone Micro-Card */}
         <div className="absolute top-4 right-4 z-10 hidden w-[156px] rounded-2xl border border-ink/10 bg-white/95 p-3.5 shadow-[0_18px_40px_-14px_rgba(17,17,17,0.28)] backdrop-blur-md sm:block">
