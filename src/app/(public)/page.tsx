@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Play, ShieldCheck } from "lucide-react";
@@ -24,9 +25,16 @@ import { getSiteSettings, getApprovedTestimonials } from "@/features/site/servic
 import { getPublicPuppies } from "@/features/puppies/service";
 import { getPublicParents, getPublicUpcomingLitters } from "@/features/parents/service";
 import { formatDisplayDate } from "@/lib/utils";
-import { getSiteUrl } from "@/lib/site-url";
+import { buildHomeJsonLdGraph, buildPageMetadata } from "@/lib/seo";
 
 export const revalidate = 60;
+
+export const metadata: Metadata = buildPageMetadata({
+  title: "Chichilicious Puppies — Thoughtfully Raised American Chihuahuas",
+  description:
+    "Discover home-raised American Chihuahua puppies from Chichilicious Puppies—documented veterinary screening, gentle early socialization, smooth & long coat companions, and lifelong breeder guidance.",
+  path: "/",
+});
 
 const PHILOSOPHY_PRINCIPLES = [
   {
@@ -145,26 +153,13 @@ export default async function HomePage() {
   const availablePuppies = puppies.filter((p) => p.status === "available");
   const reservedCount = puppies.filter((p) => p.status === "reserved").length;
 
-  const localBusinessJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    name: settings.businessName,
-    description:
-      "American Chihuahua breeder focused on health testing, home socialization, and transparent family placement.",
-    email: settings.email,
-    telephone: settings.phone,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: settings.physicalMailingAddress,
-    },
-    url: getSiteUrl(),
-  };
+  const homeJsonLd = buildHomeJsonLdGraph(settings);
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd) }}
       />
 
       {/* =================================================================== */}

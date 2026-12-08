@@ -40,6 +40,9 @@ import { Button } from "@/components/ui/Button";
 import { EditorialPhoto } from "@/components/ui/EditorialPhoto";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { computeAgeFromDob, formatCurrencyCents, formatDisplayDate } from "@/lib/utils";
+import { buildCloudinaryImageUrl } from "@/lib/cloudinary/url";
+import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
+import { getSiteUrl } from "@/lib/site-url";
 
 export const revalidate = 60;
 
@@ -50,12 +53,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const puppy = await getPuppyBySlug(slug);
-  if (!puppy) return { title: "Puppy Not Found" };
+  if (!puppy) return { title: "Puppy Not Found", robots: { index: false, follow: false } };
   const coat = puppy.coatType === "long" ? "Long Coat" : "Smooth Coat";
-  return {
+  return buildPageMetadata({
     title: `${puppy.name} — ${coat} ${puppy.coatColor} Chihuahua`,
     description: `${puppy.name} is a ${puppy.sex} ${coat.toLowerCase()} ${puppy.coatColor} American Chihuahua puppy (${puppy.status}). View full dossier, veterinary summary, lineage, included essentials, and placement details.`,
-  };
+    path: `/puppies/${puppy.slug}`,
+  });
 }
 
 const VET_PROTOCOL_STEPS = [
@@ -162,13 +166,46 @@ export default async function PuppyProfilePage({ params }: { params: Promise<{ s
     },
   ];
 
+  const siteUrl = getSiteUrl();
+  const primaryPhotoPublicId = puppy.photos[0]?.publicId;
+  const primaryPhotoUrl = primaryPhotoPublicId
+    ? buildCloudinaryImageUrl({ publicId: primaryPhotoPublicId, width: 1200 })
+    : `${siteUrl}/puppies/${puppy.slug}/opengraph-image`;
+
+  const breadcrumbNode = buildBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Available Puppies", path: "/puppies" },
+    { name: puppy.name, path: `/puppies/${puppy.slug}` },
+  ]);
+
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Thing",
-    name: `${puppy.name} — American Chihuahua Puppy`,
-    description:
-      puppy.personalityNotes ||
-      `${sexLabel} ${coatLabel} ${puppy.coatColor} American Chihuahua puppy.`,
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: breadcrumbNode.itemListElement,
+      },
+      {
+        "@type": "Thing",
+        name: `${puppy.name} — ${coatLabel} ${puppy.coatColor} American Chihuahua Puppy`,
+        url: `${siteUrl}/puppies/${puppy.slug}`,
+        image: primaryPhotoUrl,
+        description:
+          puppy.personalityNotes ||
+          `${sexLabel} ${coatLabel} ${puppy.coatColor} American Chihuahua puppy raised at ${settings.businessName}.`,
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: companionFaqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: faq.answer,
+          },
+        })),
+      },
+    ],
   };
 
   return (

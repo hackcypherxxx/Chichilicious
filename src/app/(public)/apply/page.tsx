@@ -4,14 +4,16 @@ import { getSiteSettings } from "@/features/site/service";
 import { EditorialImageReveal, LineMaskHeading } from "@/components/motion/EditorialMotion";
 import { ApplyTabs } from "@/components/public/ApplyTabs";
 import { EditorialPhoto } from "@/components/ui/EditorialPhoto";
+import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Apply or Inquire",
   description:
-    "Send a quick inquiry or submit a family placement application to Chichilicious Puppies.",
-};
+    "Send a quick inquiry or submit a family placement application to Chichilicious Puppies. No deposit is ever requested upfront.",
+  path: "/apply",
+});
 
 export default async function ApplyPage() {
   const [{ puppies }, settings] = await Promise.all([
@@ -19,8 +21,17 @@ export default async function ApplyPage() {
     getSiteSettings(),
   ]);
 
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Apply or Inquire", path: "/apply" },
+  ]);
+
   return (
     <div className="mx-auto max-w-[90rem] px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
       <div className="grid gap-8 border-b border-ink/18 pb-14 lg:grid-cols-12 lg:items-end">
         <div className="lg:col-span-7">
           <p className="kicker text-ink/72">Begin the Conversation</p>

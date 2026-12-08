@@ -10,14 +10,16 @@ import { WaitlistForm } from "@/components/public/WaitlistForm";
 import { Button } from "@/components/ui/Button";
 import { EditorialPhoto } from "@/components/ui/EditorialPhoto";
 import { formatDisplayDate } from "@/lib/utils";
+import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Available Chihuahua Puppies",
   description:
-    "View currently available, reserved, and recently placed American Chihuahua puppies with transparent status labels and up-to-date availability.",
-};
+    "View currently available, reserved, and recently placed American Chihuahua puppies with transparent status labels, smooth and long coats, and up-to-date nursery availability.",
+  path: "/puppies",
+});
 
 const CATALOGUE_HERO_FRAMES: MotionHeroFrame[] = [
   {
@@ -55,8 +57,17 @@ export default async function PuppiesPage() {
   const availableCount = puppies.filter((p) => p.status === "available").length;
   const reservedCount = puppies.filter((p) => p.status === "reserved").length;
 
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Available Puppies", path: "/puppies" },
+  ]);
+
   return (
     <div className="mx-auto max-w-[90rem] px-5 pt-6 pb-20 sm:px-8 sm:pt-8 sm:pb-24 lg:px-12">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
       {/* Cinematic Living Motion-Picture Hero */}
       <EditorialMotionHero
         kicker={`Nursery Catalogue · Updated ${formatDisplayDate(lastUpdated)}`}

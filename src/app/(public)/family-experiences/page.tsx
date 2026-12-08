@@ -10,40 +10,57 @@ import {
 import { getApprovedTestimonials } from "@/features/site/service";
 import { EditorialPhoto } from "@/components/ui/EditorialPhoto";
 import { Button } from "@/components/ui/Button";
+import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
+import { getSiteUrl } from "@/lib/site-url";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Genuine Family Experiences",
   description:
     "Verified, consent-approved reflections from families who have welcomed a Chichilicious Chihuahua companion.",
-};
+  path: "/family-experiences",
+});
 
 export default async function FamilyExperiencesPage() {
   const testimonials = await getApprovedTestimonials();
+  const siteUrl = getSiteUrl();
+  const breadcrumbNode = buildBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Family Experiences", path: "/family-experiences" },
+  ]);
 
-  const reviewJsonLd =
-    testimonials.length > 0
-      ? {
-          "@context": "https://schema.org",
-          "@type": "LocalBusiness",
-          name: "Chichilicious Puppies",
-          review: testimonials.map((t) => ({
-            "@type": "Review",
-            author: { "@type": "Person", name: t.familyName },
-            reviewBody: t.quote,
-          })),
-        }
-      : null;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: breadcrumbNode.itemListElement,
+      },
+      ...(testimonials.length > 0
+        ? [
+            {
+              "@type": "LocalBusiness",
+              "@id": `${siteUrl}/#organization`,
+              name: "Chichilicious Puppies",
+              url: siteUrl,
+              review: testimonials.map((t) => ({
+                "@type": "Review",
+                author: { "@type": "Person", name: t.familyName },
+                reviewBody: t.quote,
+              })),
+            },
+          ]
+        : []),
+    ],
+  };
 
   return (
     <div className="mx-auto max-w-[90rem] px-5 py-14 sm:px-8 sm:py-22 lg:px-12">
-      {reviewJsonLd ? (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(reviewJsonLd) }}
-        />
-      ) : null}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
 
       <div className="grid gap-8 border-b border-ink/18 pb-12 lg:grid-cols-12 lg:items-end lg:pb-16">
         <div className="lg:col-span-7">

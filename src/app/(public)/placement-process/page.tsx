@@ -12,20 +12,30 @@ import { getSiteSettings } from "@/features/site/service";
 import { Button } from "@/components/ui/Button";
 import { EditorialPhoto } from "@/components/ui/EditorialPhoto";
 import { formatCurrencyCents } from "@/lib/utils";
+import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Placement Process, Fees & Delivery",
   description:
-    "Clear, step-by-step placement process, transparent placement fee and deposit terms, what is included with every puppy, and safe pickup or escort options.",
-};
+    "Clear, step-by-step placement process, transparent placement fee and deposit terms, what is included with every puppy, and safe pickup or in-cabin flight escort options.",
+  path: "/placement-process",
+});
 
 export default async function PlacementProcessPage() {
   const settings = await getSiteSettings();
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Placement Process", path: "/placement-process" },
+  ]);
 
   return (
     <div className="mx-auto max-w-[90rem] px-5 py-14 sm:px-8 sm:py-22 lg:px-12">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
       <div className="grid gap-8 border-b border-ink/18 pb-12 lg:grid-cols-12 lg:items-end lg:pb-16">
         <div className="lg:col-span-7">
           <p className="kicker text-ink/72">Clear &amp; Unhurried</p>

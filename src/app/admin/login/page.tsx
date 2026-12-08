@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -7,6 +8,14 @@ import { BrandLogo } from "@/components/ui/BrandLogo";
 import { EditorialPhoto } from "@/components/ui/EditorialPhoto";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Breeder Studio Sign In",
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 export default async function AdminLoginPage() {
   const existing = await getAdminSession();

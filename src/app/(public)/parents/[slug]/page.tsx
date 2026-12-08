@@ -11,6 +11,7 @@ import { getParentBySlug } from "@/features/parents/service";
 import { EditorialPhoto } from "@/components/ui/EditorialPhoto";
 import { Button } from "@/components/ui/Button";
 import { formatDisplayDate } from "@/lib/utils";
+import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
 export const revalidate = 60;
 
@@ -21,11 +22,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const parent = await getParentBySlug(slug);
-  if (!parent) return { title: "Parent Not Found" };
-  return {
+  if (!parent) return { title: "Parent Not Found", robots: { index: false, follow: false } };
+  return buildPageMetadata({
     title: `${parent.name} — ${parent.sex === "male" ? "Sire" : "Dam"} Profile`,
-    description: `Meet ${parent.name}, ${parent.coatColor} ${parent.coatType}-coat American Chihuahua ${parent.sex === "male" ? "sire" : "dam"}, with documented health clearances.`,
-  };
+    description: `Meet ${parent.name}, ${parent.coatColor} ${parent.coatType}-coat American Chihuahua ${parent.sex === "male" ? "sire" : "dam"}, with documented veterinary health clearances.`,
+    path: `/parents/${parent.slug}`,
+  });
 }
 
 export default async function ParentProfilePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -33,8 +35,18 @@ export default async function ParentProfilePage({ params }: { params: Promise<{ 
   const parent = await getParentBySlug(slug);
   if (!parent) notFound();
 
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Meet the Parents", path: "/parents" },
+    { name: parent.name, path: `/parents/${parent.slug}` },
+  ]);
+
   return (
     <div className="mx-auto max-w-[90rem] px-5 py-12 sm:px-8 sm:py-16 lg:px-12">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
       <Link
         href="/parents"
         className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-burnt-orange-text transition-colors hover:text-ink"

@@ -13,14 +13,16 @@ import { WaitlistForm } from "@/components/public/WaitlistForm";
 import { WaitlistStatusBanner } from "@/components/public/WaitlistStatusBanner";
 import { EditorialPhoto } from "@/components/ui/EditorialPhoto";
 import { formatDisplayDate } from "@/lib/utils";
+import { buildPageMetadata } from "@/lib/seo";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Upcoming Litters & Waitlist",
   description:
     "View planned and expecting American Chihuahua litters and join our double opt-in notification waitlist.",
-};
+  path: "/upcoming-litters",
+});
 
 const LITTERS_HERO_FRAMES: MotionHeroFrame[] = [
   {

@@ -4,12 +4,14 @@ import { ArrowRight } from "lucide-react";
 import { EditorialReveal, LineMaskHeading } from "@/components/motion/EditorialMotion";
 import { DevelopmentScrollStory, type DevelopmentChapter } from "@/components/motion/ScrollStory";
 import { Button } from "@/components/ui/Button";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Puppy Development & Socialization",
   description:
     "Week-by-week home development and socialization timeline from neonatal care through veterinary clearance and go-home readiness.",
-};
+  path: "/puppy-development",
+});
 
 const MILESTONES: DevelopmentChapter[] = [
   {

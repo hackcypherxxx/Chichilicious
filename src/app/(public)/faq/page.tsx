@@ -6,14 +6,16 @@ import { FaqAccordion, type FaqItem } from "@/components/public/FaqAccordion";
 import { Button } from "@/components/ui/Button";
 import { EditorialPhoto } from "@/components/ui/EditorialPhoto";
 import { getSiteSettings } from "@/features/site/service";
+import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Frequently Asked Questions",
   description:
     "Clear answers about Chihuahua placement fees, deposits, veterinary health guarantees, home visits, safe delivery options, and our lifetime return policy.",
-};
+  path: "/faq",
+});
 
 export default async function FaqPage() {
   const settings = await getSiteSettings();
@@ -55,17 +57,30 @@ export default async function FaqPage() {
     },
   ];
 
+  const breadcrumbNode = buildBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "FAQ", path: "/faq" },
+  ]);
+
   const faqJsonLd = {
     "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: items.map((item) => ({
-      "@type": "Question",
-      name: item.question,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: item.answer,
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: breadcrumbNode.itemListElement,
       },
-    })),
+      {
+        "@type": "FAQPage",
+        mainEntity: items.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: item.answer,
+          },
+        })),
+      },
+    ],
   };
 
   return (

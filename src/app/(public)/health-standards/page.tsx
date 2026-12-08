@@ -12,21 +12,31 @@ import { getPublicParents } from "@/features/parents/service";
 import { Button } from "@/components/ui/Button";
 import { EditorialPhoto } from "@/components/ui/EditorialPhoto";
 import { formatDisplayDate } from "@/lib/utils";
+import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Health & Veterinary Standards",
   description:
     "Specific parent health testing protocols (cardiac, patella, eye, DNA panel), puppy veterinary care milestones, and our plain-language health guarantee.",
-};
+  path: "/health-standards",
+});
 
 export default async function HealthStandardsPage() {
   const parents = await getPublicParents();
   const parentsWithClearances = parents.filter((p) => p.clearances.length > 0);
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Health & Veterinary Standards", path: "/health-standards" },
+  ]);
 
   return (
     <div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
       {/* Ink Black High-Contrast Editorial Masthead */}
       <section className="bg-ink py-18 text-cream sm:py-26">
         <div className="mx-auto max-w-[90rem] px-5 sm:px-8 lg:px-12">

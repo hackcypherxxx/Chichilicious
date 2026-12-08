@@ -5,14 +5,16 @@ import { getPublicParents } from "@/features/parents/service";
 import { StaggerGroup, StaggerItem } from "@/components/motion/EditorialMotion";
 import { EditorialMotionHero, type MotionHeroFrame } from "@/components/public/EditorialMotionHero";
 import { EditorialPhoto } from "@/components/ui/EditorialPhoto";
+import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Meet the Parents",
   description:
-    "Meet the sires and dams of Chichilicious Puppies, including coat types, adult weights, biographies, and documented veterinary health clearances.",
-};
+    "Meet the sires and dams of Chichilicious Puppies, including smooth and long-coat American Chihuahua lines, adult weights, biographies, and documented veterinary health clearances.",
+  path: "/parents",
+});
 
 const PARENTS_HERO_FRAMES: MotionHeroFrame[] = [
   {
@@ -40,8 +42,17 @@ export default async function ParentsPage() {
   const sires = parents.filter((p) => p.sex === "male");
   const dams = parents.filter((p) => p.sex === "female");
 
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Meet the Parents", path: "/parents" },
+  ]);
+
   return (
     <div className="mx-auto max-w-[90rem] px-5 pt-6 pb-20 sm:px-8 sm:pt-8 sm:pb-24 lg:px-12">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
       <EditorialMotionHero
         kicker="Our Breeding Foundation"
         titleLead="Meet the"

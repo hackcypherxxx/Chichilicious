@@ -12,12 +12,14 @@ import {
 import { ScrollParallaxFrame } from "@/components/motion/ScrollStory";
 import { Button } from "@/components/ui/Button";
 import { EditorialPhoto } from "@/components/ui/EditorialPhoto";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Our Breeding Philosophy",
   description:
     "How Chichilicious Puppies approaches American Chihuahua preservation: sound health, home socialization, honest sizing, and lifelong stewardship.",
-};
+  path: "/breeding-philosophy",
+});
 
 const PILLARS = [
   {

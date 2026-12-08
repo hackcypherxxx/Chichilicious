@@ -1,6 +1,5 @@
 import { ImageResponse } from "next/og";
 import { getPuppyBySlug } from "@/features/puppies/service";
-import { computeAgeFromDob } from "@/lib/utils";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -11,7 +10,7 @@ export default async function OpenGraphImage({ params }: { params: Promise<{ slu
 
   const name = puppy?.name || "Chichilicious Puppies";
   const subtitle = puppy
-    ? `${puppy.sex === "male" ? "Male" : "Female"} · ${puppy.coatType === "long" ? "Long Coat" : "Smooth Coat"} · ${puppy.coatColor} · ${computeAgeFromDob(puppy.dob)}`
+    ? `${puppy.sex === "male" ? "Male" : "Female"} · ${puppy.coatType === "long" ? "Long Coat" : "Smooth Coat"} · ${puppy.coatColor} American Chihuahua`
     : "Thoughtfully Raised American Chihuahuas";
   const status = puppy ? puppy.status.toUpperCase() : "AMERICAN CHIHUAHUA BREEDER";
 

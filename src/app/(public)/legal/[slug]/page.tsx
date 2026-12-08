@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { notFound } from "next/navigation";
 import { LineMaskHeading } from "@/components/motion/EditorialMotion";
 import { getSiteSettings } from "@/features/site/service";
+import { buildPageMetadata } from "@/lib/seo";
 
 const LEGAL_PAGES = {
   privacy: {
@@ -56,8 +57,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const page = LEGAL_PAGES[slug as LegalSlug];
-  if (!page) return { title: "Policy Not Found" };
-  return { title: page.title };
+  if (!page) return { title: "Policy Not Found", robots: { index: false, follow: false } };
+  return buildPageMetadata({
+    title: page.title,
+    description: page.defaultBody[0],
+    path: `/legal/${slug}`,
+  });
 }
 
 export default async function LegalPage({ params }: { params: Promise<{ slug: string }> }) {

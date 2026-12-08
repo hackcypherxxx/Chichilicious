@@ -37,6 +37,7 @@ const dmSans = localFont({
 });
 
 const siteUrl = getSiteUrl();
+const googleSiteVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -47,27 +48,59 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  applicationName: "Chichilicious Puppies",
   title: {
     default: "Chichilicious Puppies — Thoughtfully Raised American Chihuahuas",
     template: "%s | Chichilicious Puppies",
   },
   description:
-    "Discover our American Chihuahua puppies and learn about the veterinary standards, home socialization, and thoughtful family placement behind every little companion.",
+    "Discover home-raised American Chihuahua puppies from Chichilicious Puppies—documented veterinary health screening, gentle early socialization, smooth & long coat companions, and thoughtful family placement.",
+  keywords: [
+    "Chichilicious Puppies",
+    "American Chihuahua puppies",
+    "Chihuahua breeder",
+    "long coat Chihuahua puppies",
+    "smooth coat Chihuahua puppies",
+    "health tested Chihuahua breeder",
+    "home raised Chihuahua puppies",
+    "Chihuahua puppies available",
+  ],
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     type: "website",
     locale: "en_US",
+    url: "/",
     siteName: "Chichilicious Puppies",
-    title: "Chichilicious Puppies — A Little Companion. A Lifetime of Love.",
+    title: "Chichilicious Puppies — Thoughtfully Raised American Chihuahuas",
     description:
-      "Discover our American Chihuahua puppies and learn about the care, attention, and thoughtful placement behind every little companion.",
+      "Discover home-raised American Chihuahua puppies, documented veterinary health standards, parent pedigrees, and transparent family placement.",
   },
   twitter: {
     card: "summary_large_image",
+    title: "Chichilicious Puppies — Thoughtfully Raised American Chihuahuas",
+    description:
+      "Discover home-raised American Chihuahua puppies with documented veterinary health testing and thoughtful family placement.",
   },
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
+  ...(googleSiteVerification
+    ? {
+        verification: {
+          google: googleSiteVerification,
+        },
+      }
+    : {}),
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
